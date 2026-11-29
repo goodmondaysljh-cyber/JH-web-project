@@ -2014,7 +2014,6 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
 
     // --- 1. Login Screen (Supports Admin Accounts Verification) ---
     function LoginScreen({ admins, systemConfig, rooms, onLogin }) {
-    function LoginScreen({ admins, systemConfig, rooms, onLogin }) {
       const [userId, setUserId] = useState(() => {
         try { return localStorage.getItem(AUTH_EMAIL_KEY) || ''; } catch (e) { return ''; }
       });
