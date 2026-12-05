@@ -516,6 +516,9 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
     const AUTH_KEY = 'POHANG_DAEDO_AUTH_V1';
     const AUTH_USER_KEY = 'POHANG_DAEDO_AUTH_USER_V1';
     const AUTH_EMAIL_KEY = 'POHANG_DAEDO_AUTH_EMAIL_V1';
+    // 매도·세금 데이터 보관 키 — 화면은 비서실(sale-tax.html)로 옮겼지만,
+    // Firestore appData/saleTaxData 동기화 호환을 위해 키와 읽기/쓰기는 그대로 둔다(데이터 유실 방지).
+    const SALE_TAX_STORAGE_KEY = 'POHANG_DAEDO_SALE_TAX_V1';
 
     const STATUS_BADGE_CONFIG = {
       occupied: { label: '투숙 중', bg: 'bg-blue-100', text: 'text-blue-800', dot: 'bg-blue-600', border: 'border-blue-200' },
