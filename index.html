@@ -3010,7 +3010,7 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
                 </h3>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                날짜 칸 클릭 시 신규 예약 등록, 예약 구간 바 클릭 시 상세 정산 수정 모달이 열립니다.
+                날짜 칸 클릭 시 신규 예약 등록, 예약 구간 바 클릭 시 상세 정산 수정 모달이 열립니다. 퇴실일도 호실 색상 바에 퇴실 표시로 이어지며, 눌러서 상세를 열 수 있습니다.
               </p>
             </div>
 
@@ -3025,6 +3025,10 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
                     </span>
                   );
                 })}
+                <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-600">
+                  <span className="w-2.5 h-2.5 rounded-xs border border-dashed border-slate-400 bg-slate-200"></span>
+                  퇴실일
+                </span>
               </div>
 
               <div className="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 text-xs font-semibold">
@@ -3092,33 +3096,44 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
                     >
                       {cell.day}
                     </span>
-
-                    <div className="flex items-center gap-0.5 flex-wrap justify-end">
-                      {visibleRooms.map((rm) => {
-                        const co = cell.roomCheckouts[rm.id];
-                        if (!co) return null;
-                        return (
-                          <span
-                            key={rm.id}
-                            title={`${rm.id}호 ${co.guestName} 퇴실일`}
-                            className="text-[10px] px-1 rounded bg-slate-100 text-slate-600 border border-slate-200 font-semibold hidden sm:inline"
-                          >
-                            {rm.id}퇴실
-                          </span>
-                        );
-                      })}
-                    </div>
                   </div>
 
-                  <div className="space-y-1 mt-1">
+                  <div className="space-y-1 mt-0.5">
                     {visibleRooms.map((rm) => {
                       const roomIdx = rooms.findIndex(x => x.id === rm.id);
                       const theme = getRoomTheme(rm, roomIdx >= 0 ? roomIdx : 0);
                       const booking = cell.roomBookings[rm.id];
+                      const checkout = cell.roomCheckouts[rm.id];
                       const isStart = booking && booking.checkIn === cell.dateStr;
+                      // 같은 날 퇴실과 신규 입실이 겹치면 두 예약을 위/아래 2단으로 함께 보여줍니다.
+                      const isSplit = !!booking && !!checkout;
 
                       return (
-                        <div key={rm.id} className="min-h-[22px] sm:min-h-[26px]">
+                        <div
+                          key={rm.id}
+                          className={`min-h-[20px] sm:min-h-[24px] space-y-px ${
+                            isSplit ? 'rounded-md ring-1 ring-slate-300 overflow-hidden bg-white' : ''
+                          }`}
+                        >
+                          {checkout && (
+                            <div
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onSelectReservation(checkout);
+                              }}
+                              title={`[${rm.id}호] ${checkout.guestName} 퇴실일 (${checkout.checkIn}~${checkout.checkOut})`}
+                              className={`w-full flex items-center gap-0 sm:gap-1 px-0.5 sm:px-1.5 ${
+                                isSplit ? 'py-0' : 'py-0.5 sm:py-1'
+                              } text-[8px] sm:text-xs font-bold transition shadow-2xs ${theme.barMid} ${
+                                isSplit ? '' : 'rounded-r-md'
+                              }`}
+                              style={{ borderRightStyle: 'dashed', borderRightWidth: '1px' }}
+                            >
+                              <span className="hidden sm:inline shrink-0">{rm.id}호 </span>
+                              <span className="truncate min-w-0">{checkout.guestName}</span>
+                              <span className="ml-auto shrink-0 rounded-sm bg-white/85 px-0 sm:px-0.5 text-[7px] sm:text-[10px] leading-3 sm:leading-4 font-extrabold"><span className="sm:hidden">퇴</span><span className="hidden sm:inline">퇴실</span></span>
+                            </div>
+                          )}
                           {booking ? (
                             <div
                               onClick={(e) => {
@@ -3126,7 +3141,9 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
                                 onSelectReservation(booking);
                               }}
                               title={`[${rm.id}호] ${booking.guestName} (${booking.checkIn}~${booking.checkOut}, ${booking.platform})`}
-                              className={`w-full px-1.5 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold truncate transition shadow-2xs ${
+                              className={`w-full px-1 sm:px-1.5 ${
+                                isSplit ? 'py-0' : 'py-0.5 sm:py-1'
+                              } text-[9px] sm:text-xs font-bold truncate transition shadow-2xs ${
                                 isStart ? theme.barStart : theme.barMid
                               }`}
                             >
@@ -3134,7 +3151,7 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
                               <span>{booking.guestName}</span>
                               {isStart && <span className="hidden md:inline text-[10px] opacity-90 ml-1">({booking.nights}박)</span>}
                             </div>
-                          ) : (
+                          ) : !checkout && (
                             <div className="w-full h-5 rounded border border-dashed border-slate-100 flex items-center justify-center text-[10px] text-slate-300 opacity-0 hover:opacity-100 transition">
                               + {rm.id}호
                             </div>
