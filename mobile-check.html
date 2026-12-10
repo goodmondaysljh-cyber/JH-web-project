@@ -5,10 +5,14 @@
 <title>모바일 폭 확인용 (임시)</title>
 <style>
   html, body { margin: 0; padding: 0; background: #64748b; }
-  iframe { display: block; width: 390px; height: 1000px; border: 0; background: #fff; }
+  iframe { display: block; width: 390px; height: 1200px; border: 0; background: #fff; }
 </style>
 </head>
 <body>
 <iframe id="m" src="./preview-checkout.html"></iframe>
+<script>
+  var p = new URLSearchParams(location.search).get('src');
+  if (p) document.getElementById('m').src = p;
+</script>
 </body>
 </html>
