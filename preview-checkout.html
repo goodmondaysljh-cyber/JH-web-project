@@ -3122,7 +3122,7 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
                                 onSelectReservation(checkout);
                               }}
                               title={`[${rm.id}호] ${checkout.guestName} 퇴실일 (${checkout.checkIn}~${checkout.checkOut})`}
-                              className={`w-full flex items-center gap-0.5 sm:gap-1 px-0.5 sm:px-1.5 ${
+                              className={`w-full flex items-center gap-0 sm:gap-1 px-0.5 sm:px-1.5 ${
                                 isSplit ? 'py-0' : 'py-0.5 sm:py-1'
                               } text-[8px] sm:text-xs font-bold transition shadow-2xs ${theme.barMid} ${
                                 isSplit ? '' : 'rounded-r-md'
@@ -3131,7 +3131,7 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
                             >
                               <span className="hidden sm:inline shrink-0">{rm.id}호 </span>
                               <span className="truncate min-w-0">{checkout.guestName}</span>
-                              <span className="ml-auto shrink-0 rounded-sm bg-white/85 px-0.5 text-[7px] sm:text-[10px] leading-3 sm:leading-4 font-extrabold"><span className="sm:hidden">퇴</span><span className="hidden sm:inline">퇴실</span></span>
+                              <span className="ml-auto shrink-0 rounded-sm bg-white/85 px-0 sm:px-0.5 text-[7px] sm:text-[10px] leading-3 sm:leading-4 font-extrabold"><span className="sm:hidden">퇴</span><span className="hidden sm:inline">퇴실</span></span>
                             </div>
                           )}
                           {booking ? (
