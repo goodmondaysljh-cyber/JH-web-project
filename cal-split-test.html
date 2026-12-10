@@ -12,7 +12,7 @@
 <body class="bg-slate-100 p-4">
 <div id="root"></div>
 <div id="probe" class="mt-4 text-sm font-bold text-rose-700"></div>
-<script type="text/babel" data-presets="react">
+<script type="text/plain" id="jsxsrc">
 const { useState, useMemo } = React;
 
 const ROOM_COLOR_THEMES = {
@@ -364,6 +364,16 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+<script>
+window.addEventListener("error", function(ev){ var p=document.getElementById("probe"); if(p) p.textContent = "ERR: " + ev.message; });
+try {
+  var out = Babel.transform(document.getElementById("jsxsrc").textContent, { presets: ["react"] }).code;
+  (new Function(out))();
+} catch (err) {
+  var p = document.getElementById("probe");
+  p.textContent = "ERR: " + (err && err.message ? err.message : String(err));
+}
 </script>
 </body>
 </html>
