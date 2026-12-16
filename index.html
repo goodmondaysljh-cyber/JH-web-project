@@ -6,10 +6,11 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="대도동 임대관리" />
+  <meta name="apple-mobile-web-app-title" content="포항 단기임대" />
   <meta name="theme-color" content="#0f172a" />
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <title>포항 대도동 단기임대 관리 시스템 (PC·스마트폰 서버 연동)</title>
   <!-- Pretendard Font -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -1241,7 +1242,7 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
       // Initial server detection + GitHub Pages static data.json auto-load + Service Worker registration
       useEffect(() => {
         if ((window.location.protocol === 'http:' || window.location.protocol === 'https:') && 'serviceWorker' in navigator) {
-          navigator.serviceWorker.register('/sw.js').catch(() => {});
+          navigator.serviceWorker.register('sw.js').catch(() => {});
         }
         connectAndSyncServer(false).then((connected) => {
           // If not connected to a local Python server (e.g. running on GitHub Pages or static host)
@@ -2805,6 +2806,18 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
 
       return (
         <div className="space-y-6">
+          {/* Integrated Monthly Calendar View */}
+          <IntegratedCalendar
+            year={selectedYear}
+            month={selectedMonth}
+            rooms={rooms}
+            reservations={reservations}
+            roomFilter={roomFilter}
+            onChangeRoomFilter={setRoomFilter}
+            onSelectDate={(dateStr) => onOpenNewReservation(roomFilter !== 'ALL' ? roomFilter : (rooms[0]?.id || '101'), dateStr)}
+            onSelectReservation={onOpenEditReservation}
+          />
+
           {/* 매출 요약: 전체 누적 vs 선택 월 */}
           <RevenueSummaryCard
             metrics={metrics}
@@ -3012,18 +3025,6 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
               );
             })}
           </div>
-
-          {/* Integrated Monthly Calendar View */}
-          <IntegratedCalendar
-            year={selectedYear}
-            month={selectedMonth}
-            rooms={rooms}
-            reservations={reservations}
-            roomFilter={roomFilter}
-            onChangeRoomFilter={setRoomFilter}
-            onSelectDate={(dateStr) => onOpenNewReservation(roomFilter !== 'ALL' ? roomFilter : (rooms[0]?.id || '101'), dateStr)}
-            onSelectReservation={onOpenEditReservation}
-          />
 
           {/* 모바일: 이번 달 예약 요약 → 예약·청소 목록으로 이동 */}
           <div className="md:hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-4 flex items-center justify-between gap-3">
@@ -3300,7 +3301,7 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
                 </h3>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                날짜 칸 클릭 시 신규 예약 등록, 예약 구간 바 클릭 시 상세 정산 수정 모달이 열립니다. 퇴실일도 호실 색상 바에 퇴실 표시로 이어지며, 눌러서 상세를 열 수 있습니다.
+                예약 바에는 호실이 표시됩니다. 날짜 칸 클릭 시 신규 예약 등록, 예약 바 클릭 시 상세 정산 수정 모달이 열립니다. 퇴실일 바에도 호실과 퇴실 표시가 함께 나옵니다.
               </p>
             </div>
 
@@ -3411,7 +3412,7 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
                                 e.stopPropagation();
                                 onSelectReservation(checkout);
                               }}
-                              title={`[${rm.id}호] ${checkout.guestName} 퇴실일 (${checkout.checkIn}~${checkout.checkOut})`}
+                              title={`${rm.id}호 퇴실일 (${checkout.checkIn}~${checkout.checkOut})`}
                               className={`w-full flex items-center gap-0 sm:gap-1 px-0.5 sm:px-1.5 ${
                                 isSplit ? 'py-0' : 'py-0.5 sm:py-1'
                               } text-[8px] sm:text-xs font-bold transition shadow-2xs ${theme.barMid} ${
@@ -3419,8 +3420,7 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
                               }`}
                               style={{ borderRightStyle: 'dashed', borderRightWidth: '1px' }}
                             >
-                              <span className="hidden sm:inline shrink-0">{rm.id}호 </span>
-                              <span className="truncate min-w-0">{checkout.guestName}</span>
+                              <span className="truncate min-w-0">{rm.id}호</span>
                               <span className="ml-auto shrink-0 rounded-sm bg-white/85 px-0 sm:px-0.5 text-[7px] sm:text-[10px] leading-3 sm:leading-4 font-extrabold"><span className="sm:hidden">퇴</span><span className="hidden sm:inline">퇴실</span></span>
                             </div>
                           )}
@@ -3430,15 +3430,14 @@ window.__PRELOADED_RENTAL_DATA = null; /* 내장 실데이터 제거: 실제 데
                                 e.stopPropagation();
                                 onSelectReservation(booking);
                               }}
-                              title={`[${rm.id}호] ${booking.guestName} (${booking.checkIn}~${booking.checkOut}, ${booking.platform})`}
+                              title={`${rm.id}호 예약 (${booking.checkIn}~${booking.checkOut}, ${booking.platform})`}
                               className={`w-full px-1 sm:px-1.5 ${
                                 isSplit ? 'py-0' : 'py-0.5 sm:py-1'
                               } text-[9px] sm:text-xs font-bold truncate transition shadow-2xs ${
                                 isStart ? theme.barStart : theme.barMid
                               }`}
                             >
-                              <span className="hidden sm:inline">{rm.id}호 </span>
-                              <span>{booking.guestName}</span>
+                              <span>{rm.id}호</span>
                               {isStart && <span className="hidden md:inline text-[10px] opacity-90 ml-1">({booking.nights}박)</span>}
                             </div>
                           ) : !checkout && (
